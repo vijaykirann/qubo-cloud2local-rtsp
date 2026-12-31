@@ -3,8 +3,31 @@ services:
     build: .
     container_name: qubo-cloud2local-rtsp
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      # Use a dedicated secondary Qubo email account (with cameras shared to it)
+      # to avoid ERR_SM_050 ("Login Limit reached") on your primary phone account.
+      QUBO_EMAIL: "your-secondary@example.com"
+      QUBO_PASSWORD: "your-password"
+
+      # Cloud RTSPS quality: high | low
+      QUBO_QUALITY: "high"
+
+      # Optional: comma-separated camera slugs or device UUIDs to expose (blank = all)
+      QUBO_CAMERAS: ""
+
+      # Optional: go2rtc API / RTSP ports inside container
+      GO2RTC_API_PORT: "1984"
+      GO2RTC_RTSP_PORT: "8554"
+
+      # Optional: reconnect tuning
+      RECONNECT_DELAY_SECONDS: "1"
+      MAX_BACKOFF_SECONDS: "30"
+
+      # Optional: force stream-manager deviceType (e.g. OSC)
+      QUBO_STREAM_TYPE_OVERRIDE: ""
+
+      # Optional: extra ffmpeg args (default copies H.264/AAC with -c copy)
+      QUBO_FFMPEG_EXTRA: ""
     volumes:
       - ./data:/data
     ports:

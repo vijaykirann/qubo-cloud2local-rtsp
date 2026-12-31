@@ -27,11 +27,12 @@ go2rtc  ──┬─▶ rtsp://<host>:8554/<camera_slug>               (VLC, Fri
 ```bash
 git clone https://github.com/vijaykirann/qubo-cloud2local-rtsp.git
 cd qubo-cloud2local-rtsp
-cp .env.example .env
-# Edit .env with your secondary Qubo email & password
+# Edit QUBO_EMAIL and QUBO_PASSWORD directly in docker-compose.yml
 docker compose up -d --build
 docker compose logs -f
 ```
+
+> **Tip:** To avoid accidentally committing your password after editing `docker-compose.yml`, run `git update-index --skip-worktree docker-compose.yml`.
 
 The logs print every discovered camera slug and its local RTSP URL, for example:
 ```text
