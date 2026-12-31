@@ -1,6 +1,6 @@
 services:
   qubo-cloud2local-rtsp:
-    build: .
+    image: vijaykirann/qubo-cloud2local-rtsp:latest
     container_name: qubo-cloud2local-rtsp
     restart: unless-stopped
     environment:

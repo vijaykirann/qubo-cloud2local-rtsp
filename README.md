@@ -2,6 +2,8 @@
 
 Turns Qubo's **single-consumer, short-lived cloud Wowza RTSPS streams** into **always-available local RTSP, WebRTC, HLS, MP4, and JPEG snapshot streams** that any device on your LAN (Home Assistant, Frigate, VLC, NVR, phones, browsers) can watch simultaneously.
 
+**Docker Hub Image (multi-arch `linux/amd64` + `linux/arm64`):** `vijaykirann/qubo-cloud2local-rtsp:latest`
+
 ## How It Works
 
 ```text
@@ -22,17 +24,23 @@ go2rtc  ──┬─▶ rtsp://<host>:8554/<camera_slug>               (VLC, Fri
 - **Multiple viewers**: all local clients share the single cloud session.
 - **Session persistence**: `source_device_id` and JWT tokens are saved in `./data/session.json` so container restarts don't trigger `ERR_SM_050: Login Limit reached`.
 
-## Quick Start
+## Deploy Using Prebuilt Image (e.g. `/srv/qubo-stream`)
+
+You only need `docker-compose.yml` on the server — no source clone or build required:
 
 ```bash
-git clone https://github.com/vijaykirann/qubo-cloud2local-rtsp.git
-cd qubo-cloud2local-rtsp
+mkdir -p /srv/qubo-stream && cd /srv/qubo-stream
+curl -fsSLO https://raw.githubusercontent.com/vijaykirann/qubo-cloud2local-rtsp/main/docker-compose.yml
 # Edit QUBO_EMAIL and QUBO_PASSWORD directly in docker-compose.yml
-docker compose up -d --build
+docker compose pull && docker compose up -d
 docker compose logs -f
 ```
 
-> **Tip:** To avoid accidentally committing your password after editing `docker-compose.yml`, run `git update-index --skip-worktree docker-compose.yml`.
+Update to the latest published image anytime:
+```bash
+cd /srv/qubo-stream
+docker compose pull && docker compose up -d
+```
 
 The logs print every discovered camera slug and its local RTSP URL, for example:
 ```text
@@ -40,6 +48,22 @@ The logs print every discovered camera slug and its local RTSP URL, for example:
 ```
 
 Open `http://<host>:1984` in a browser to preview live feeds immediately!
+
+## Publishing to Docker Hub
+
+### Option A: Automated via GitHub Actions (multi-arch)
+Add two repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+- `DOCKERHUB_USERNAME`: `vijaykirann`
+- `DOCKERHUB_TOKEN`: a Docker Hub Personal Access Token (Read & Write)
+
+Every push to `main` or `v*` tag automatically builds and pushes `linux/amd64` + `linux/arm64` to `vijaykirann/qubo-cloud2local-rtsp` (see [docker-publish.yml](.github/workflows/docker-publish.yml)).
+
+### Option B: Manual local build & push
+```bash
+docker login
+./build-and-push.sh          # pushes vijaykirann/qubo-cloud2local-rtsp:latest
+./build-and-push.sh v0.1.0   # pushes :v0.1.0 and :latest
+```
 
 ## Using in Home Assistant / Frigate / VLC
 
@@ -60,4 +84,4 @@ Open `http://<host>:1984` in a browser to preview live feeds immediately!
 ## Security Notes
 
 - Only expose ports `1984`, `8554`, and `8555` on your **trusted LAN / VPN** (not directly to the internet).
-- `./data/session.json` and `.env` are ignored by `.gitignore`.
+- Never commit your real `QUBO_EMAIL` / `QUBO_PASSWORD` or `./data/session.json`.
