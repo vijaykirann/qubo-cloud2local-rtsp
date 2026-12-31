@@ -1,0 +1,14 @@
+services:
+  qubo-cloud2local-rtsp:
+    build: .
+    container_name: qubo-cloud2local-rtsp
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    ports:
+      - "1984:1984"       # go2rtc Web UI, WebRTC, HLS, MSE, MP4, JPEG snapshots
+      - "8554:8554"       # Local RTSP streams (rtsp://<host>:8554/<camera_slug>)
+      - "8555:8555/tcp"   # WebRTC ICE TCP
+      - "8555:8555/udp"   # WebRTC ICE UDP

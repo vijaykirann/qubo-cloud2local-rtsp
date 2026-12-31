@@ -1,0 +1,15 @@
+# Secrets & persisted session tokens
+.env
+data/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*.log
